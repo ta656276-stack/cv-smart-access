@@ -1,0 +1,76 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// Usuario de la plataforma
+// ─────────────────────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  phone     String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cvFiles       CVFile[]
+  questionnaire QuestionnaireResponse?
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// Archivos CV subidos por el usuario
+// ─────────────────────────────────────────────
+model CVFile {
+  id        String   @id @default(cuid())
+  userId    String
+  fileName  String
+  fileUrl   String
+  fileSize  Int      // bytes
+  mimeType  String
+  status    CVStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cv_files")
+}
+
+enum CVStatus {
+  PENDING
+  PROCESSING
+  READY
+  ERROR
+}
+
+// ─────────────────────────────────────────────
+// Respuestas del cuestionario onboarding
+// ─────────────────────────────────────────────
+model QuestionnaireResponse {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  fullName     String?
+  age          Int?
+  location     String?
+  yearsExp     Int?
+  lastRole     String?
+  targetArea   String?
+  availability String?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("questionnaire_responses")
+}
